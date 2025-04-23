@@ -18,9 +18,8 @@ import java.util.List;
 import java.util.Locale;
 
 public class HalftoneSettingsPanel extends JPanel {
-    JSlider  minLengthSlider, minLineGapSlider, minBrightnessSlider, maxBrightnessSlider, thresholdSlider;
-    JSpinner minLengthField, minLineGapField, minBrightnessField, maxBrightnessField, thresholdField;
-    private final List<Runnable> changeListeners = new ArrayList<>();
+    JSlider  minLengthSlider, minLineGapSlider, thresholdSlider;
+    JSpinner minLengthField, minLineGapField, thresholdField;
     private final List<Runnable> updateListeners = new ArrayList<>();
     private final List<Runnable> saveListeners = new ArrayList<>();
     private final List<Runnable> closeListeners = new ArrayList<>();
@@ -34,30 +33,20 @@ public class HalftoneSettingsPanel extends JPanel {
         setLayout(new GridLayout(5, 1, 5, 5));
 
         minLengthSlider = createSlider(1, 10, 1, "Min Line Length (mm)");
-        minLengthField = createSpinner(0.5, 0.5, 10.0, 0.5);
+        minLengthField = createSpinner(0.5, 0.2, 20.0, 0.2);
 
         minLineGapSlider = createSlider(1, 5, 1, "Min Distance Between Lines (mm)");
         minLineGapField = createSpinner(1.0, 0.2, 3.0, 0.1);
-
-        minBrightnessSlider = createSlider(0, 255, 0, "Min Brightness");
-        minBrightnessField = createSpinner(0, 0, 255, 1);
-
-        maxBrightnessSlider = createSlider(0, 255, 255, "Max Brightness");
-        maxBrightnessField = createSpinner(255, 0, 255, 1);
 
         thresholdSlider = createSlider(0, 255, 255, "Threshold");
         thresholdField = createSpinner(200, 0, 255, 1);
 
         bindSliderToSpinner(minLengthSlider, minLengthField);
         bindSliderToSpinner(minLineGapSlider, minLineGapField);
-        bindSliderToSpinner(minBrightnessSlider, minBrightnessField);
-        bindSliderToSpinner(maxBrightnessSlider, maxBrightnessField);
         bindSliderToSpinner(thresholdSlider, thresholdField);
 
         add(labeledRow("Min Line Length:", minLengthSlider, minLengthField));
         add(labeledRow("Line Spacing:      ", minLineGapSlider, minLineGapField));
-        add(labeledRow("Min Brightness: ", minBrightnessSlider, minBrightnessField));
-        add(labeledRow("Max Brightness: ", maxBrightnessSlider, maxBrightnessField));
         add(labeledRow("Threshold Value:", thresholdSlider, thresholdField));
 
         JButton okButton = new JButton("Update");
@@ -109,20 +98,18 @@ public class HalftoneSettingsPanel extends JPanel {
         slider.addChangeListener(e -> {
             double val = slider.getValue();
             spinner.setValue(val);
-            notifySettingsChanged();
         });
         spinner.addChangeListener(e -> {
             double val = (double) spinner.getValue();
             slider.setValue((int) val);
-            notifySettingsChanged();
         });
     }
 
     public void updateSVG(BufferedImage image) {
         String svg = generateHalftoneSVG(image);
         displaySVG(svg);
-//        displayInteractiveSVG(svg);
     }
+
     public void displaySVG(String svgContent) {
         if (svgFrame == null) {
             svgCanvas = new JSVGCanvas(null, true, false); // enable dynamic
@@ -197,15 +184,13 @@ public class HalftoneSettingsPanel extends JPanel {
 
         double minLength=getMinLength();
         double lineSpacing=getMinLineSpacing();
-        int minBrightness= getMinBrightness();
-        int maxBrightness=getMaxBrightness();
         int threshold=getThreshold();
 
         StringBuilder svgBuilder = new StringBuilder();
         svgBuilder.append("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n");
         svgBuilder.append("<svg xmlns=\"http://www.w3.org/2000/svg\" version=\"1.1\" ");
         svgBuilder.append("width=\"").append(width).append("px\" height=\"").append(height).append("px\" viewBox=\"0 0 ").append(width).append(" ").append(height).append("\">\n");
-        svgBuilder.append("<rect width=\"100%\" height=\"100%\" fill=\"pink\" fill-opacity=\"0.2\"/>\n");
+        svgBuilder.append("<rect width=\"100%\" height=\"100%\" fill=\"pink\" fill-opacity=\"1\"/>\n");
         svgBuilder.append("<g stroke=\"black\" stroke-width=\"0.6\">\n");
         for (int y = 0; y < height; y += (int) Math.max(1, lineSpacing)) {
             boolean inLine = false;
@@ -258,14 +243,6 @@ public class HalftoneSettingsPanel extends JPanel {
         return (double) minLineGapField.getValue();
     }
 
-    public int getMinBrightness() {
-        return ((Number) minBrightnessField.getValue()).intValue();
-    }
-
-    public int getMaxBrightness() {
-        return ((Number) maxBrightnessField.getValue()).intValue();
-    }
-
     public int getThreshold() {
         return ((Number) thresholdField.getValue()).intValue();
     }
@@ -282,12 +259,6 @@ public class HalftoneSettingsPanel extends JPanel {
         closeListeners.add(listener);
     }
 
-    private void notifySettingsChanged() {
-        for (Runnable listener : changeListeners) {
-            listener.run();
-        }
-    }
-
     private void notifyOkPressed() {
         for (Runnable listener : updateListeners) {
             listener.run();
@@ -299,6 +270,7 @@ public class HalftoneSettingsPanel extends JPanel {
             listener.run();
         }
     }
+
     private void notifyClosePressed() {
         for (Runnable listener : closeListeners) {
             listener.run();
