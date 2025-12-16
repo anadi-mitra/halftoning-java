@@ -10,20 +10,25 @@ import java.io.IOException;
 public class Main {
 
     public static void main(String[] args) {
-        if (args.length < 2) {
-            System.out.println("Usage: java -jar HalftoneGen.jar <source-image-path> <destination-folder>");
+        if (args.length < 1) {
+            System.out.println("Usage: java -jar HalftoneGen.jar <source-image-path> [destination-folder(default:/home/anadi/Programs/pico/sketch/svg/]");
             return;
         }
-
         String srcImage = args[0];
-        String destPath = args[1];
+        String destPath="/home/anadi/Programs/pico/sketch/svg/";
+
+        if (args.length > 1) {
+            destPath= args[1];
+            System.out.println("dest folder: /home/anadi/Programs/pico/sketch/svg/");
+        }
+
 
         try {
             BufferedImage image = loadImage(srcImage);
             // Extract name from image path (e.g., "photo with space.jpg" → "photo with space.svg")
             String baseName = new File(srcImage).getName();
             int dotIndex = baseName.lastIndexOf('.');
-            String svgName = (dotIndex > 0) ? baseName.substring(0, dotIndex) + ".svg" : baseName + ".svg";
+            String svgName = (dotIndex > 0) ? baseName.substring(0, dotIndex) : baseName;
 
             displayImage(image,"Greyscale Image");
             HalftoneSettingsPanel settingsPanel = new HalftoneSettingsPanel();
@@ -31,8 +36,9 @@ public class Main {
                 settingsPanel.updateSVG(image);
             });
 
+            String finalDestPath = destPath;
             settingsPanel.addSaveListener(() -> {
-                settingsPanel.saveSVG(image,destPath,svgName);
+                settingsPanel.saveSVG(image, finalDestPath,svgName);
             });
 
             settingsPanel.addCloseListener(() -> {
