@@ -13,6 +13,8 @@ import java.awt.event.MouseMotionAdapter;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.io.*;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -170,7 +172,9 @@ public class HalftoneSettingsPanel extends JPanel {
     public void saveSVG(BufferedImage image,String path, String name){
         String content= generateHalftoneSVG(image);
         try{
-            FileWriter fr= new FileWriter(path+"/"+name);
+            DateTimeFormatter formatter= DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
+
+            FileWriter fr= new FileWriter(path+"/"+name+"_"+ LocalDateTime.now().format(formatter)+".svg");
             fr.write(content);
             fr.close();
         } catch (IOException e) {
